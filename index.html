@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Valuation Toolkit — Working Build</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:#0b1020;color:#e5e7eb}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .hero{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#1d4ed820;color:#93c5fd;font-size:12px;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+    .card{background:#121a2f;border:1px solid #26304a;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+    .title{font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#93c5fd;margin-bottom:10px}
+    label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px;font-weight:600}
+    input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;outline:none}
+    button{padding:12px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-weight:800;cursor:pointer}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .muted{color:#9ca3af;font-size:13px}
+    .big{font-size:28px;font-weight:900}
+    .green{color:#22c55e}.red{color:#ef4444}.amber{color:#f59e0b}
+    .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #27324d}
+    .row:last-child{border-bottom:none}
+    .two{display:grid;grid-template-columns:1.4fr .9fr;gap:16px}
+    .status{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:13px}
+    .ok{background:#14532d33;border:1px solid #22c55e55;color:#86efac}.err{background:#7f1d1d33;border:1px solid #ef444455;color:#fca5a5}.info{background:#1e3a8a33;border:1px solid #60a5fa55;color:#bfdbfe}
+    @media (max-width:900px){.two{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="badge">Working server-side EDGAR build</div>
+        <h1 style="margin:10px 0 6px;font-size:34px">Stock Valuation Toolkit</h1>
+        <div class="muted">SEC data comes through a serverless function, so it avoids the browser CORS issue.</div>
+      </div>
+      <div class="muted">Manual market inputs for price, beta, and comparables</div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="grid" style="grid-template-columns:2fr 1fr auto">
+        <div>
+          <label>Ticker</label>
+          <input id="ticker" placeholder="AAPL, NVDA, TSLA, SOFI..." />
+        </div>
+        <div>
+          <label>Optional CIK override</label>
+          <input id="cik" placeholder="0000320193" />
+        </div>
+        <div style="display:flex;align-items:end">
+          <button id="fetchBtn">Fetch SEC Data</button>
+        </div>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <div class="two">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="title">Company + Manual Market Inputs</div>
+          <div class="grid">
+            <div><label>Company Name</label><input id="companyName" /></div>
+            <div><label>Current Price</label><input id="currentPrice" type="number" step="any" /></div>
+            <div><label>Shares Outstanding</label><input id="sharesOutstanding" type="number" step="any" /></div>
+            <div><label>Risk-Free Rate %</label><input id="riskFreeRate" type="number" value="4.5" step="any" /></div>
+            <div><label>Beta</label><input id="beta" type="number" value="1.0" step="any" /></div>
+            <div><label>Market Premium %</label><input id="marketPremium" type="number" value="5.5" step="any" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title">Financial Statement Inputs</div>
+          <div class="grid">
+            <div><label>Revenue</label><input id="revenue" type="number" step="any" /></div>
+            <div><label>COGS</label><input id="cogs" type="number" step="any" /></div>
+            <div><label>SG&A</label><input id="sga" type="number" step="any" /></div>
+            <div><label>R&D</label><input id="rd" type="number" step="any" /></div>
+            <div><label>Depreciation</label><input id="depreciation" type="number" step="any" /></div>
+            <div><label>Interest Expense</label><input id="interestExp" type="number" step="any" /></div>
+            <div><label>Tax Rate %</label><input id="taxRate" type="number" step="any" /></div>
+            <div><label>Net Income</label><input id="netIncome" type="number" step="any" /></div>
+            <div><label>Cash</label><input id="cash" type="number" step="any" /></div>
+            <div><label>Total Assets</label><input id="totalAssets" type="number" step="any" /></div>
+            <div><label>Current Liabilities</label><input id="totalCurrentLiabilities" type="number" step="any" /></div>
+            <div><label>Long-Term Debt</label><input id="longTermDebt" type="number" step="any" /></div>
+            <div><label>Current Debt</label><input id="currentDebt" type="number" step="any" /></div>
+            <div><label>Total Equity</label><input id="totalEquity" type="number" step="any" /></div>
+            <div><label>Capex</label><input id="capex" type="number" step="any" /></div>
+            <div><label>Prior Revenue</label><input id="priorRevenue" type="number" step="any" /></div>
+            <div><label>Prior Assets</label><input id="priorAssets" type="number" step="any" /></div>
+            <div><label>Prior Equity</label><input id="priorEquity" type="number" step="any" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title">Comparable Companies</div>
+          <div class="grid">
+            <div><label>Comp 1 Name</label><input id="comp1Name" /></div>
+            <div><label>Comp 1 Price</label><input id="comp1Price" type="number" step="any" /></div>
+            <div><label>Comp 1 EPS</label><input id="comp1EPS" type="number" step="any" /></div>
+            <div><label>Comp 1 Book/Share</label><input id="comp1BookPerShare" type="number" step="any" /></div>
+            <div><label>Comp 2 Name</label><input id="comp2Name" /></div>
+            <div><label>Comp 2 Price</label><input id="comp2Price" type="number" step="any" /></div>
+            <div><label>Comp 2 EPS</label><input id="comp2EPS" type="number" step="any" /></div>
+            <div><label>Comp 2 Book/Share</label><input id="comp2BookPerShare" type="number" step="any" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card">
+          <div class="title">Valuation Summary</div>
+          <div id="verdict" class="big">—</div>
+          <div class="muted" id="summaryText" style="margin-top:6px">Enter market inputs and SEC data to calculate.</div>
+          <div style="margin-top:14px">
+            <div class="row"><span>Current Price</span><strong id="outPrice">—</strong></div>
+            <div class="row"><span>DCF / Share</span><strong id="outDCF">—</strong></div>
+            <div class="row"><span>Residual Income / Share</span><strong id="outRIM">—</strong></div>
+            <div class="row"><span>P/E Implied Price</span><strong id="outPE">—</strong></div>
+            <div class="row"><span>MTB Implied Price</span><strong id="outMTB">—</strong></div>
+            <div class="row"><span>Average Intrinsic Value</span><strong id="outAvg">—</strong></div>
+            <div class="row"><span>Upside / Downside</span><strong id="outUpside">—</strong></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="title">Ratios</div>
+          <div class="row"><span>Gross Margin</span><strong id="grossMargin">—</strong></div>
+          <div class="row"><span>Profit Margin</span><strong id="profitMargin">—</strong></div>
+          <div class="row"><span>ROA</span><strong id="roa">—</strong></div>
+          <div class="row"><span>ROE</span><strong id="roe">—</strong></div>
+          <div class="row"><span>Current Ratio</span><strong id="currentRatio">—</strong></div>
+          <div class="row"><span>Debt / Equity</span><strong id="deRatio">—</strong></div>
+          <div class="row"><span>Asset Turnover</span><strong id="assetTurnover">—</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="title">Notes</div>
+          <div class="muted" style="line-height:1.7">
+            This build removes the two things that were breaking your old app: direct browser calls to SEC and direct browser dependence on Anthropic model access.<br><br>
+            Use SEC autofill first, then manually enter price, beta, and comparables from Yahoo Finance, Google Finance, or your broker.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const fields = [
+  'companyName','currentPrice','sharesOutstanding','riskFreeRate','beta','marketPremium','revenue','cogs','sga','rd','depreciation','interestExp','taxRate','netIncome','cash','totalAssets','totalCurrentLiabilities','longTermDebt','currentDebt','totalEquity','capex','priorRevenue','priorAssets','priorEquity','comp1Name','comp1Price','comp1EPS','comp1BookPerShare','comp2Name','comp2Price','comp2EPS','comp2BookPerShare'
+];
+const statusEl = document.getElementById('status');
+const num = id => parseFloat(document.getElementById(id).value) || 0;
+const setVal = (id, value) => { if (value !== null && value !== undefined && value !== '') document.getElementById(id).value = value; };
+const fmt = n => (!isFinite(n) ? '—' : '$' + n.toFixed(2));
+const pct = n => (!isFinite(n) ? '—' : (n * 100).toFixed(2) + '%');
+const raw = n => (!isFinite(n) ? '—' : n.toFixed(2));
+
+function setStatus(msg, cls='info') {
+  statusEl.className = 'status ' + cls;
+  statusEl.textContent = msg;
+}
+
+async function fetchSEC() {
+  const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+  const cik = document.getElementById('cik').value.trim();
+  if (!ticker && !cik) return setStatus('Enter a ticker or CIK first.', 'err');
+  document.getElementById('fetchBtn').disabled = true;
+  setStatus('Fetching SEC company facts through the serverless function...', 'info');
+  try {
+    const url = '/api/edgar?' + new URLSearchParams({ ticker, cik }).toString();
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Fetch failed');
+    Object.entries(data).forEach(([k,v]) => setVal(k, v));
+    setStatus(`Loaded SEC data for ${data.companyName || ticker}. Now enter price, beta, and comparables.`, 'ok');
+    calculate();
+  } catch (e) {
+    setStatus(e.message, 'err');
+  } finally {
+    document.getElementById('fetchBtn').disabled = false;
+  }
+}
+
+function calculate() {
+  const rev = num('revenue'), cogs = num('cogs'), ni = num('netIncome'), ta = num('totalAssets'), te = num('totalEquity');
+  const pTA = num('priorAssets'), pTE = num('priorEquity'), cl = num('totalCurrentLiabilities');
+  const avgA = pTA > 0 ? (ta + pTA) / 2 : ta;
+  const avgE = pTE > 0 ? (te + pTE) / 2 : te;
+  const cash = num('cash'), ltd = num('longTermDebt'), cd = num('currentDebt');
+  const price = num('currentPrice'), sh = num('sharesOutstanding');
+  const rf = num('riskFreeRate') / 100, beta = num('beta'), mp = num('marketPremium') / 100;
+  const re = rf + beta * mp;
+  const tax = (num('taxRate') || 21) / 100;
+  const priorRev = num('priorRevenue');
+  const growth = priorRev > 0 && rev > 0 ? (rev - priorRev) / priorRev : 0.05;
+  const cogsPct = rev > 0 ? cogs / rev : 0.6;
+  const sgaPct = rev > 0 ? num('sga') / rev : 0.15;
+  const rdPct = rev > 0 ? num('rd') / rev : 0.05;
+  const depPct = rev > 0 ? num('depreciation') / rev : 0.03;
+  const capex = num('capex');
+
+  document.getElementById('grossMargin').textContent = pct(rev > 0 ? (rev - cogs) / rev : NaN);
+  document.getElementById('profitMargin').textContent = pct(rev > 0 ? ni / rev : NaN);
+  document.getElementById('roa').textContent = pct(avgA > 0 ? ni / avgA : NaN);
+  document.getElementById('roe').textContent = pct(avgE > 0 ? ni / avgE : NaN);
+  document.getElementById('currentRatio').textContent = raw(cl > 0 ? (num('cash') + 0) / cl : NaN);
+  document.getElementById('deRatio').textContent = raw(te > 0 ? (ltd + cd) / te : NaN);
+  document.getElementById('assetTurnover').textContent = raw(avgA > 0 ? rev / avgA : NaN);
+
+  let eqBase = te;
+  let pvFCF = 0, pvRI = 0;
+  for (let y=1; y<=5; y++) {
+    const fRev = rev * Math.pow(1 + growth, y);
+    const ebit = fRev * (1 - cogsPct - sgaPct - rdPct - depPct);
+    const ebt = ebit - num('interestExp');
+    const fNI = ebt > 0 ? ebt * (1 - tax) : ebt;
+    const dep = fRev * depPct;
+    const fcf = fNI + dep - capex * Math.pow(1 + growth, y - 1);
+    const ri = fNI - eqBase * re;
+    eqBase += Math.max(fNI * 0.7, 0);
+    pvFCF += fcf / Math.pow(1 + re, y);
+    pvRI += ri / Math.pow(1 + re, y);
+  }
+
+  const tg = 0.03;
+  const lastRev = rev * Math.pow(1 + growth, 5);
+  const lastNI = (lastRev * (1 - cogsPct - sgaPct - rdPct - depPct) - num('interestExp')) * (1 - tax);
+  const lastFCF = lastNI + lastRev * depPct - capex * Math.pow(1 + growth, 4);
+  if (re > tg) {
+    pvFCF += (lastFCF * (1 + tg) / (re - tg)) / Math.pow(1 + re, 5);
+    pvRI += ((lastNI - eqBase * re) * (1 + tg) / (re - tg)) / Math.pow(1 + re, 5);
+  }
+
+  const dcf = pvFCF + cash - ltd - cd;
+  const rim = te + pvRI;
+  const dcfPS = sh > 0 ? dcf / sh : NaN;
+  const rimPS = sh > 0 ? rim / sh : NaN;
+
+  const eps = sh > 0 ? ni / sh : NaN;
+  const bvps = sh > 0 ? te / sh : NaN;
+  const pe1 = num('comp1EPS') > 0 ? num('comp1Price') / num('comp1EPS') : NaN;
+  const pe2 = num('comp2EPS') > 0 ? num('comp2Price') / num('comp2EPS') : NaN;
+  const pb1 = num('comp1BookPerShare') > 0 ? num('comp1Price') / num('comp1BookPerShare') : NaN;
+  const pb2 = num('comp2BookPerShare') > 0 ? num('comp2Price') / num('comp2BookPerShare') : NaN;
+  const peAvg = [pe1, pe2].filter(Number.isFinite).reduce((a,b)=>a+b,0) / ([pe1,pe2].filter(Number.isFinite).length || 1);
+  const pbAvg = [pb1, pb2].filter(Number.isFinite).reduce((a,b)=>a+b,0) / ([pb1,pb2].filter(Number.isFinite).length || 1);
+  const peValue = Number.isFinite(peAvg) && Number.isFinite(eps) ? peAvg * eps : NaN;
+  const pbValue = Number.isFinite(pbAvg) && Number.isFinite(bvps) ? pbAvg * bvps : NaN;
+
+  const vals = [dcfPS, rimPS, peValue, pbValue].filter(Number.isFinite).filter(v => v > 0);
+  const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : NaN;
+  const upside = price > 0 && Number.isFinite(avg) ? (avg - price) / price : NaN;
+
+  document.getElementById('outPrice').textContent = fmt(price);
+  document.getElementById('outDCF').textContent = fmt(dcfPS);
+  document.getElementById('outRIM').textContent = fmt(rimPS);
+  document.getElementById('outPE').textContent = fmt(peValue);
+  document.getElementById('outMTB').textContent = fmt(pbValue);
+  document.getElementById('outAvg').textContent = fmt(avg);
+  document.getElementById('outUpside').textContent = pct(upside);
+
+  const verdict = document.getElementById('verdict');
+  const summary = document.getElementById('summaryText');
+  verdict.className = 'big';
+  if (!Number.isFinite(avg) || !price) {
+    verdict.textContent = 'Need market inputs';
+    verdict.classList.add('amber');
+    summary.textContent = 'SEC data can autofill the statements, but you still need current price, beta, and comps.';
+  } else if (upside > 0.15) {
+    verdict.textContent = 'BUY';
+    verdict.classList.add('green');
+    summary.textContent = 'Model average is materially above the current price.';
+  } else if (upside < -0.15) {
+    verdict.textContent = 'SELL';
+    verdict.classList.add('red');
+    summary.textContent = 'Model average is materially below the current price.';
+  } else {
+    verdict.textContent = 'HOLD';
+    verdict.classList.add('amber');
+    summary.textContent = 'Model average is fairly close to the current price.';
+  }
+}
+
+document.getElementById('fetchBtn').addEventListener('click', fetchSEC);
+fields.forEach(id => document.getElementById(id).addEventListener('input', calculate));
+</script>
+</body>
+</html>
